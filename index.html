@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ascenty - Calendario de Alertas y Actividades</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #0066cc;
+            --primary-dark: #004999;
+            --primary-light: #4d94ff;
+            --dark-bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-light: #f8fafc;
+            --text-gray: #94a3b8;
+            --secondary-color: #1e293b;
+            --success-color: #4CAF50;
+            --danger-color: #f44336;
+            --warning-color: #ff9800;
+            --info-color: #2196F3;
+            --text-color: #f8fafc;
+            --border-color: #334155;
+            --shadow: 0 4px 12px rgba(0,0,0,0.4);
+            --shadow-hover: 0 8px 20px rgba(0,0,0,0.6);
+            
+            /* Colores para los estados */
+            --color-revision: #4CAF50;    /* Verde */
+            --color-pendiente: #FF9800;     /* Naranja */
+            --color-retrasado: #F44336;     /* Rojo */
+            --color-no-iniciado: #9E9E9E;   /* Gris */
+            --color-realizar: #2196F3;      /* Azul */
+            
+            /* Bordes redondeados */
+            --border-radius: 10px;
+            --border-radius-sm: 6px;
+            
+            /* Color Caterpillar */
+            --caterpillar-yellow: #FFCD00;
+            --caterpillar-yellow-dark: #E6B800;
+            
+            /* Color Vertiv */
+            --vertiv-orange: #FF6C0E;
+            --vertiv-orange-dark: #E05A0B;
+            
+            /* Color Trane */
+            --trane-green: #009639;
+            --trane-green-dark: #007A2F;
+
+            /* Modo claro (valores por defecto - modo oscuro) */
+            --bg-color: var(--dark-bg);
+            --container-bg: var(--card-bg);
+            --text-primary: var(--text-light);
+            --text-secondary: var(--text-gray);
+            --card-border: var(--border-color);
+            --radial-gradient-1: radial-gradient(circle at 10% 20%, rgba(0, 102, 204, 0.1) 0%, transparent 20%);
+            --radial-gradient-2: radial-gradient(circle at 80% 10%, rgba(0, 102, 204, 0.15) 0%, transparent 25%);
+            --radial-gradient-3: radial-gradient(circle at 40% 80%, rgba(0, 102, 204, 0.1) 0%, transparent 20%);
+            
+            /* Mejora: Colores con mejor contraste */
+            --focus-outline: 3px solid var(--primary-light);
+            --focus-outline-offset: 2px;
+        }
+
+        /* Modo claro */
+        [data-theme="light"] {
+            --bg-color: #f0f2f5;
+            --container-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #4a5568; /* Mejor contraste */
+            --card-border: #e2e8f0;
+            --radial-gradient-1: radial-gradient(circle at 10% 20%, rgba(0, 102, 204, 0.05) 0%, transparent 20%);
+            --radial-gradient-2: radial-gradient(circle at 80% 10%, rgba(0, 102, 204, 0.08) 0%, transparent 25%);
+            --radial-gradient-3: radial-gradient(circle at 40% 80%, rgba(0, 102, 204, 0.05) 0%, transparent 20%);
+            --shadow: 0 4px 12px rgba(0,0,0,0.1);
+            --shadow-hover: 0 8px 20px rgba(0,0,0,0.15);
+            
+            /* Mejora: Mejor contraste para modo claro */
+            --text-secondary: #4a5568;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-primary);
+            background-color: var(--bg-color);
+            padding: 20px;
+            background-image: 
+                var(--radial-gradient-1),
+                var(--radial-gradient-2),
+                var(--radial-gradient-3);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo-text {
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        .logo-img {
+            height: 40px;
+            width: auto;
+        }
+        
+        .logo-light {
+            display: block;
+        }
+        
+        .logo-dark {
+            display: none;
+        }
+        
+        [data-theme="dark"] .logo-light {
+            display: none;
+        }
+        
+        [data-theme="dark"] .logo-dark {
+            display: block;
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        h2 {
+            color: var(--text-secondary);
+            font-size: 22px;
+            font-weight: 600;
+        }
+        
+        h3 {
+            color: var(--primary-color);
+            font-size: 20px;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--primary-color);
+        }
+        
+         h4 {
+            color: var(--text-secondary);
+            font-size: 22px;
+            margin: 25px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--text-secondary);
+        }
+   
+         h5 {
+            color: var(--text-secondary);
+            font-size: 22px;
+            margin: 55px 0 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--text-secondary);
+        }    
+   
+   
+        .card {
+            background: var(--container-bg);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--card-border);
+            transition: background-color 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+        
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            padding: 12px 25px;
+            border-radius: var(--border-radius-sm);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+            text-align: center;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        .btn:hover, .btn:focus {
+            transform: translateY(-2px);
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-outline-offset);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        /* Mejora: Enfoque para todos los elementos interactivos */
+        a:focus,
+        button:focus,
+        input:focus,
+        select:focus,
+        textarea:focus,
+        [tabindex]:focus {
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-outline-offset);
+        }
+        
+        .btn-generators {
+            background-color: var(--primary-color);
+        }
+        
+        .btn-generators:hover, .btn-generators:focus {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-caterpillar {
+            background-color: var(--caterpillar-yellow);
+            color: #000 !important;
+        }
+        
+        .btn-caterpillar:hover, .btn-caterpillar:focus {
+            background-color: var(--caterpillar-yellow-dark);
+        }
+        
+        .btn-vertiv {
+            background-color: var(--vertiv-orange);
+            color: white !important;
+        }
+        
+        .btn-vertiv:hover, .btn-vertiv:focus {
+            background-color: var(--vertiv-orange-dark);
+        }
+        
+        .btn-trane {
+            background-color: var(--trane-green);
+            color: white !important;
+        }
+        
+        .btn-trane:hover, .btn-trane:focus {
+            background-color: var(--trane-green-dark);
+        }
+        
+        .btn-ups {
+            background-color: var(--success-color);
+        }
+        
+        .btn-ups:hover, .btn-ups:focus {
+            background-color: #3d8b40;
+        }
+        
+        .btn-cooling {
+            background-color: var(--info-color);
+        }
+        
+        .btn-cooling:hover, .btn-cooling:focus {
+            background-color: #0b7dda;
+        }
+        
+        .btn-security {
+            background-color: var(--warning-color);
+        }
+        
+        .btn-security:hover, .btn-security:focus {
+            background-color: #e68a00;
+        }
+        
+        .btn-networking {
+            background-color: #9c27b0;
+        }
+        
+        .btn-networking:hover, .btn-networking:focus {
+            background-color: #7b1fa2;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .status-active {
+            background-color: var(--success-color);
+        }
+        
+        .status-inactive {
+            background-color: var(--danger-color);
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            transition: color 0.3s, border-color 0.3s;
+        }
+        
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--primary-color);
+            color: white;
+            padding: 8px;
+            z-index: 100;
+            transition: top 0.3s;
+            text-decoration: none;
+            border-radius: 0 0 4px 0;
+        }
+        
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Interruptor de modo claro/oscuro */
+        .theme-switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+
+        .theme-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: var(--card-bg);
+            transition: .4s;
+            border-radius: 34px;
+            border: 1px solid var(--card-border);
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 3px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary-color);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .theme-toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theme-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+            transition: color 0.3s;
+        }
+
+        /* Estilos para el calendario */
+        .calendar-container {
+            margin-top: 20px;
+        }
+        
+        /* NUEVOS ESTILOS PARA LA BARRA DEL MES EXTENDIDA */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--text-light), var(--primary-dark));
+            color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-grow: 1;
+        }
+
+        .calendar-title {
+            font-size: 24px;
+            font-weight: 600;
+            margin: 0;
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        #today-btn {
+            background-color: white;
+            color: var(--primary-color);
+            border: 2px solid white;
+            padding: 10px 20px;
+            font-weight: bold;
+            min-width: 100px;
+            margin-left: 15px;
+            width: auto !important;
+        }
+
+        #today-btn:hover, #today-btn:focus {
+            background-color: transparent;
+            color: white;
+            outline: 2px solid white;
+        }
+
+        #prev-month, #next-month {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #prev-month:hover, #next-month:hover,
+        #prev-month:focus, #next-month:focus {
+            background-color: rgba(255, 255, 255, 0.3);
+            outline: 2px solid white;
+        }
+        
+        .calendar-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .calendar-weekday {
+            padding: 10px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: var(--border-radius-sm);
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+        
+        .calendar-day {
+            background-color: var(--container-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--border-radius-sm);
+            min-height: 120px;
+            padding: 10px;
+            position: relative;
+            transition: all 0.3s;
+        }
+        
+        .calendar-day:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .day-number {
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            color: var(--text-secondary);
+        }
+        
+        .today .day-number {
+            color: var(--primary-color);
+            font-size: 20px;
+        }
+        
+        .activity-list {
+            margin-top: 25px;
+            list-style: none;
+            font-size: 12px;
+        }
+        
+        .activity-item {
+            padding: 5px;
+            margin-bottom: 5px;
+            border-radius: 4px;
+            background-color: rgba(0, 102, 204, 0.1);
+            border-left: 3px solid var(--primary-color);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .activity-item:hover, .activity-item:focus {
+            background-color: rgba(0, 102, 204, 0.2);
+            outline: 2px solid var(--primary-light);
+        }
+        
+        .activity-diurno {
+            border-left-color: var(--success-color);
+            background-color: rgba(76, 175, 80, 0.1);
+        }
+        
+        .activity-nocturno {
+            border-left-color: #6a0dad;
+            background-color: rgba(106, 13, 173, 0.1);
+        }
+        
+        .activity-sabado {
+            border-left-color: var(--warning-color);
+            background-color: rgba(255, 152, 0, 0.1);
+        }
+        
+        .activity-domingo {
+            border-left-color: var(--danger-color);
+            background-color: rgba(244, 67, 54, 0.1);
+        }
+        
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            background-color: var(--container-bg);
+            border: 1px solid var(--card-border);
+            border-radius: var(--border-radius-sm);
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-btn.active, .filter-btn:hover, .filter-btn:focus {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: var(--container-bg);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-secondary);
+        }
+        
+        .close-modal:hover, .close-modal:focus {
+            color: var(--primary-color);
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-outline-offset);
+        }
+        
+        .activity-details {
+            margin-top: 20px;
+        }
+        
+        .detail-item {
+            margin-bottom: 15px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+        
+        .detail-value {
+            color: var(--text-secondary);
+        }
+        
+        .btn-back {
+            background-color: var(--text-gray);
+            margin-bottom: 20px;
+            width: auto;
+            padding: 10px 20px;
+        }
+        
+        .btn-back:hover, .btn-back:focus {
+            background-color: var(--text-secondary);
+        }
+
+        /* Ajustes para modo claro */
+        [data-theme="light"] .activity-item {
+            background-color: rgba(0, 102, 204, 0.05);
+        }
+        
+        [data-theme="light"] .activity-diurno {
+            background-color: rgba(76, 175, 80, 0.05);
+        }
+        
+        [data-theme="light"] .activity-nocturno {
+            background-color: rgba(106, 13, 173, 0.05);
+        }
+        
+        [data-theme="light"] .activity-sabado {
+            background-color: rgba(255, 152, 0, 0.05);
+        }
+        
+        [data-theme="light"] .activity-domingo {
+            background-color: rgba(244, 67, 54, 0.05);
+        }
+        
+        /* Mejora: Estilos para mejorar accesibilidad */
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+        
+        /* Mejora: Mejor contraste para textos en modo oscuro */
+        [data-theme="dark"] .stat-label,
+        [data-theme="dark"] .section-description,
+        [data-theme="dark"] .requirements-list li {
+            color: #cbd5e1;
+        }
+        
+        /* Estilos responsivos para la barra del calendario */
+        @media (max-width: 768px) {
+            .calendar-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .calendar-nav {
+                width: 100%;
+            }
+            
+            #today-btn {
+                margin-left: 0;
+                width: 100% !important;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .calendar-title {
+                font-size: 18px;
+            }
+            
+            #prev-month, #next-month {
+                width: 35px;
+                height: 35px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .logo {
+                margin-bottom: 15px;
+                justify-content: center;
+            }
+            
+            .btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .calendar-grid {
+                gap: 5px;
+            }
+            
+            .calendar-day {
+                min-height: 100px;
+                padding: 5px;
+            }
+            
+            .day-number {
+                font-size: 14px;
+            }
+            
+            .activity-item {
+                font-size: 10px;
+                padding: 3px;
+            }
+            
+            .filters {
+                flex-direction: column;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            h2 {
+                font-size: 20px;
+            }
+            
+            h3 {
+                font-size: 18px;
+            }
+
+            .theme-toggle-container {
+                margin-top: 15px;
+            }
+            
+            .calendar-weekday {
+                font-size: 12px;
+                padding: 5px;
+            }
+            
+            .calendar-day {
+                min-height: 80px;
+            }
+            
+            .activity-item {
+                display: none;
+            }
+            
+            .activity-item.important {
+                display: block;
+                font-size: 9px;
+            }
+        }
+        
+        /* Estilos para el overlay del modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+        }
+        
+        /* Indicador de que hay un modal abierto */
+        body.modal-open {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <!-- Enlace para saltar al contenido principal - MEJORADO -->
+    <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
+    
+    <div class="container">
+        <header role="banner">
+            <div>
+                <div class="logo">
+                    <!-- Logo Ascenty - DOS LOGOS DIFERENTES PARA MODO CLARO Y OSCURO -->
+                    <img src="data:image/jpeg;base64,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" alt="Logo Ascenty" class="logo-img logo-light">
+                    <img src="data:image/jpeg;base64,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" alt="Logo Ascenty" class="logo-img logo-dark">
+                </div>
+                <h1 id="page-title">Calendario de Alertas y Actividades</h1>
+            </div>
+            <div class="theme-toggle-container">
+                <span class="theme-label">Modo oscuro</span>
+                <label class="theme-switch">
+                    <input type="checkbox" id="theme-toggle" aria-label="Cambiar entre modo claro y oscuro">
+                    <span class="slider"></span>
+                </label>
+                <span class="theme-label">Modo claro</span>
+            </div>
+        </header>
+
+        <main id="main-content" tabindex="-1" role="main">
+            <a href="index.html" class="btn btn-back" role="button" aria-label="Volver al panel principal"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al Panel Principal</a>
+            
+            <div class="card">
+                <h4>Actividades al Dia</h4>
+                
+                <div class="filters" role="group" aria-label="Filtros de actividades">
+                    <button class="filter-btn active" data-filter="all" aria-pressed="true">Todas las actividades</button>
+                    <button class="filter-btn" data-filter="diurno" aria-pressed="false">Turno Diurno</button>
+                    <button class="filter-btn" data-filter="nocturno" aria-pressed="false">Turno Nocturno</button>
+                    <button class="filter-btn" data-filter="sabado" aria-pressed="false">Sábados</button>
+                    <button class="filter-btn" data-filter="domingo" aria-pressed="false">Domingos</button>
+                </div>
+            </div>
+            
+            <div class="card calendar-container">
+                <!-- BARRA DEL MES EXTENDIDA - NUEVO DISEÑO -->
+                <div class="calendar-header">
+                    <div class="calendar-nav">
+                        <button id="prev-month" class="btn" aria-label="Mes anterior"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                        <h3 class="calendar-title">Septiembre 2025</h3>
+                        <button id="next-month" class="btn" aria-label="Mes siguiente"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                    <button id="today-btn" class="btn" aria-label="Ir al día actual">Hoy</button>
+                </div>
+                
+                <div class="calendar-weekdays" role="row">
+                    <div class="calendar-weekday" role="columnheader">Lun</div>
+                    <div class="calendar-weekday" role="columnheader">Mar</div>
+                    <div class="calendar-weekday" role="columnheader">Mié</div>
+                    <div class="calendar-weekday" role="columnheader">Jue</div>
+                    <div class="calendar-weekday" role="columnheader">Vie</div>
+                    <div class="calendar-weekday" role="columnheader">Sáb</div>
+                    <div class="calendar-weekday" role="columnheader">Dom</div>
+                </div>
+                
+                <div class="calendar-grid" id="calendar-days" role="grid">
+                    <!-- Los días del calendario se generarán con JavaScript -->
+                </div>
+            </div>
+        </main>
+
+        <footer role="contentinfo">
+            <p>© 2025 Ascenty - Calendario de Alertas y Actividades</p>
+            <p>Para soporte técnico contactar: <a href="mailto:oscar.cervantes@ascenty.com">oscar.cervantes@ascenty.com</a> | Data Center Vesta Park</p>
+        </footer>
+    </div>
+
+   <!-- Modal para detalles de actividad - MEJORADO -->
+    <div class="modal" id="activity-modal" role="dialog" aria-labelledby="modal-title" aria-modal="true" aria-hidden="true">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Detalles de la Actividad</h3>
+                <button class="close-modal" id="close-modal" aria-label="Cerrar modal">&times;</button>
+            </div>
+            <div class="activity-details" id="activity-details">
+                <!-- Los detalles de la actividad se cargarán aquí -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Datos de actividades (basado en las especificaciones proporcionadas)
+        const activities = [
+            {
+                id: 1,
+                title: "Recorrido cuarto de baterías",
+                type: "diario",
+                turno: "diurno",
+                description: "Durante recorrido entrar a cuarto de baterías todos los días.",
+                frequency: "Diario",
+                assigned: "Todos los analistas",
+                requirements: "Registro en bitácora"
+            },
+            {
+                id: 2,
+                title: "Arranque de bombas PCI",
+                type: "semanal",
+                turno: "diurno",
+                description: "Arranque de bombas PCI (30 min diesel, 10 min eléctrica) - Todos los viernes diurnos.",
+                frequency: "Semanal (viernes)",
+                assigned: "Moisés Neri",
+                requirements: "IFR 'Ascenty/Arranque de bombas PCI fecha DD/MM/AAAA'",
+                dayOfWeek: 5 // Viernes
+            },
+            {
+                id: 3,
+                title: "Revisión de hidrantes y tanques VORTEX",
+                type: "mensual",
+                turno: "diurno",
+                description: "Revisión de hidrantes y tanques de sistema VORTEX - Máximo 25 cada mes.",
+                frequency: "Mensual",
+                assigned: "Moisés Neri",
+                requirements: "Registro de revisión"
+            },
+            {
+                id: 4,
+                title: "Arranque de generadores MTU en vacío",
+                type: "semanal",
+                turno: "diurno",
+                description: "Arranque de generadores MTU 10 min en vacío todos los lunes, un generador a la vez.",
+                frequency: "Semanal (lunes)",
+                assigned: "Turno diurno",
+                requirements: "IFR 'Ascenty/Pruebas en vacío generadores de emergencia/fecha DD/MM/AAAA'",
+                dayOfWeek: 1 // Lunes
+            },
+            {
+                id: 5,
+                title: "Mantenimiento preventivo generadores y Pruebas con carga generadores MTU",
+                type: "mensual",
+                turno: "diurno",
+                description: "Pruebas con carga mensual en generadores MTU en fecha de mantenimientos por proveedor WWWilliams.",
+                frequency: "Mensual (según programación)",
+                assigned: "Técnicos especializados + Proveedor",
+                requirements: "Checklist técnico, informe de proveedor, fotos de evidencia",
+                customLogic: function(day, month, year) {
+                    const maintenanceSchedule = [
+                        { month: 0, days: [25, 26, 27] },  // Enero
+                        { month: 1, days: [25, 26, 27] },  // Febrero
+                        { month: 2, days: [25, 26, 27] },  // Marzo
+                        { month: 3, days: [25, 26, 27] },  // Abril
+                        { month: 4, days: [25, 26, 27] },  // Mayo
+                        { month: 5, days: [25, 26, 27] },  // Junio
+                        { month: 6, days: [25, 26, 27] },  // Julio
+                        { month: 7, days: [25, 26, 27] },  // Agosto
+                        { month: 8, days: [25, 26, 27] },  // Septiembre
+                        { month: 9, days: [25, 26, 27] },  // Octubre
+                        { month: 10, days: [25, 26, 27] },  // Noviembre
+                        { month: 11, days: [25, 26, 27] },  // Diciembre
+                        // ... más meses: días 25-26-27
+                    ];
+                    
+                    return maintenanceSchedule.some(schedule => 
+                        schedule.month === month && schedule.days.includes(day)
+                    );
+                }
+            },
+            {
+                id: 6,
+                title: "Limpieza de generadores",
+                type: "mensual",
+                turno: "nocturno",
+                description: "Limpieza de generadores - Turno nocturno - Segunda semana de cada mes.",
+                frequency: "Mensual (segunda semana)",
+                assigned: "Turno nocturno",
+                requirements: "Limpieza programada: Lunes Gen1 y Gen2, Martes Gen3 y Gen4, Miércoles Gen5 y Gen6, Jueves Gen7 y Gen8"
+            },
+            {
+                id: 7,
+                title: "Revisar metal clad durante recorrido",
+                type: "semanal",
+                turno: "sabado",
+                description: "Revisar metal clad durante recorrido - Todos los sábados diurnos.",
+                frequency: "Semanal (sábados)",
+                assigned: "Turno diurno de sábados",
+                requirements: "IFR y evidencia fotográfica",
+                dayOfWeek: 6 // Sábado
+            },
+            {
+                id: 8,
+                title: "Supervisar limpieza data hall e IDF",
+                type: "quincenal",
+                turno: "sabado",
+                description: "Supervisar la limpieza de data hall e IDF (SIE) - Cada 2 sábados.",
+                frequency: "Quincenal (sábados)",
+                assigned: "Turno diurno de sábados",
+                requirements: "Registrar en IFR 'SIE/Limpieza superficial de piso falso/Fecha DD/MM/AAAA'",
+                biweekly: true,
+                dayOfWeek: 6 // Sábado
+            },
+            {
+                id: 9,
+                title: "Limpieza de Storage",
+                type: "semanal",
+                turno: "nocturno",
+                description: "Limpieza de Storage semanal - sábado nocturno.",
+                frequency: "Semanal (sábados)",
+                assigned: "Turno nocturno de sábados",
+                requirements: "Limpieza general de storage",
+                dayOfWeek: 6 // Sábado
+            },
+            {
+                id: 10,
+                title: "Mopeada cuarto de baterías INFRA",
+                type: "semanal",
+                turno: "nocturno",
+                description: "Mopeada cuarto de baterías INFRA - domingo nocturno.",
+                frequency: "Semanal (domingos)",
+                assigned: "Turno nocturno de domingos",
+                requirements: "Limpieza profunda con mopa",
+                dayOfWeek: 0 // Domingo
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Variables para el calendario
+            let currentDate = new Date();
+            let currentMonth = currentDate.getMonth();
+            let currentYear = currentDate.getFullYear();
+            let lastFocusedElement = null;
+           
+            // Elementos del DOM
+            const calendarDays = document.getElementById('calendar-days');
+            const calendarTitle = document.querySelector('.calendar-title');
+            const prevMonthBtn = document.getElementById('prev-month');
+            const nextMonthBtn = document.getElementById('next-month');
+            const todayBtn = document.getElementById('today-btn');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const modal = document.getElementById('activity-modal');
+            const closeModalBtn = document.getElementById('close-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const activityDetails = document.getElementById('activity-details');
+            const themeToggle = document.getElementById('theme-toggle');
+            const themeLabels = document.querySelectorAll('.theme-label');
+           
+            // Inicializar el calendario
+            renderCalendar(currentMonth, currentYear);
+           
+            // Event listeners para navegación del calendario
+            prevMonthBtn.addEventListener('click', () => {
+                currentMonth--;
+                if (currentMonth < 0) {
+                    currentMonth = 11;
+                    currentYear--;
+                }
+                renderCalendar(currentMonth, currentYear);
+            });
+           
+            nextMonthBtn.addEventListener('click', () => {
+                currentMonth++;
+                if (currentMonth > 11) {
+                    currentMonth = 0;
+                    currentYear++;
+                }
+                renderCalendar(currentMonth, currentYear);
+            });
+           
+            todayBtn.addEventListener('click', () => {
+                currentDate = new Date();
+                currentMonth = currentDate.getMonth();
+                currentYear = currentDate.getFullYear();
+                renderCalendar(currentMonth, currentYear);
+            });
+           
+            // Event listeners para filtros
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    filterBtns.forEach(b => {
+                        b.classList.remove('active');
+                        b.setAttribute('aria-pressed', 'false');
+                    });
+                    btn.classList.add('active');
+                    btn.setAttribute('aria-pressed', 'true');
+                    const filter = btn.getAttribute('data-filter');
+                    filterActivities(filter);
+                });
+            });
+           
+            // Event listeners para el modal
+            closeModalBtn.addEventListener('click', () => {
+                closeModal();
+            });
+           
+            window.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal();
+                }
+            });
+           
+            // MEJORA: Función para atrapar el foco dentro del modal
+            function trapFocus(modal) {
+                const focusableElements = modal.querySelectorAll(
+                    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+                );
+                const firstElement = focusableElements[0];
+                const lastElement = focusableElements[focusableElements.length - 1];
+                
+                // Manejar tabulación dentro del modal
+                const handleTabKey = function(e) {
+                    if (e.key === 'Tab') {
+                        if (e.shiftKey) {
+                            // Shift + Tab
+                            if (document.activeElement === firstElement) {
+                                e.preventDefault();
+                                lastElement.focus();
+                            }
+                        } else {
+                            // Tab
+                            if (document.activeElement === lastElement) {
+                                e.preventDefault();
+                                firstElement.focus();
+                            }
+                        }
+                    }
+                };
+                
+                modal.addEventListener('keydown', handleTabKey);
+                
+                // Enfocar el primer elemento al abrir el modal
+                firstElement.focus();
+                
+                // Retornar función para limpiar el event listener
+                return function() {
+                    modal.removeEventListener('keydown', handleTabKey);
+                };
+            }
+            
+            let cleanupTrapFocus = null;
+           
+            // MEJORA: Función para mostrar detalles de la actividad
+            function showActivityDetails(activityId) {
+                const activity = activities.find(a => a.id == activityId);
+                
+                if (activity) {
+                    modalTitle.textContent = activity.title;
+                    
+                    activityDetails.innerHTML = `
+                        <div class="detail-item">
+                            <div class="detail-label">Descripción:</div>
+                            <div class="detail-value">${activity.description}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Frecuencia:</div>
+                            <div class="detail-value">${activity.frequency}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Turno:</div>
+                            <div class="detail-value">${activity.turno.charAt(0).toUpperCase() + activity.turno.slice(1)}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Asignado a:</div>
+                            <div class="detail-value">${activity.assigned}</div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Requisitos:</div>
+                            <div class="detail-value">${activity.requirements}</div>
+                        </div>
+                    `;
+                    
+                    // Mostrar modal y actualizar atributos ARIA
+                    modal.style.display = 'flex';
+                    modal.setAttribute('aria-hidden', 'false');
+                    
+                    // Guardar el último elemento enfocado
+                    lastFocusedElement = document.activeElement;
+                    
+                    // Agregar clase al body para indicar que hay un modal abierto
+                    document.body.classList.add('modal-open');
+                    
+                    // Atrapar el foco dentro del modal
+                    cleanupTrapFocus = trapFocus(modal);
+                    
+                    // Agregar overlay semántico para lectores de pantalla
+                    const overlay = document.createElement('div');
+                    overlay.setAttribute('id', 'modal-overlay');
+                    overlay.setAttribute('aria-hidden', 'true');
+                    overlay.classList.add('modal-overlay');
+                    document.body.appendChild(overlay);
+                }
+            }
+            
+            // MEJORA: Función para cerrar el modal
+            function closeModal() {
+                modal.style.display = 'none';
+                modal.setAttribute('aria-hidden', 'true');
+                document.body.classList.remove('modal-open');
+                
+                // Limpiar el event listener de trap focus
+                if (cleanupTrapFocus) {
+                    cleanupTrapFocus();
+                    cleanupTrapFocus = null;
+                }
+                
+                // Eliminar overlay
+                const overlay = document.getElementById('modal-overlay');
+                if (overlay) {
+                    overlay.remove();
+                }
+                
+                // Devolver el foco al elemento que abrió el modal
+                if (lastFocusedElement) {
+                    lastFocusedElement.focus();
+                }
+            }
+           
+            // Cerrar modal con tecla Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && modal.style.display === 'flex') {
+                    closeModal();
+                }
+            });
+           
+            // Configurar el interruptor de modo claro/oscuro
+           
+            // Verificar si hay una preferencia guardada
+            const savedTheme = localStorage.getItem('theme');
+            if (savedTheme) {
+                document.documentElement.setAttribute('data-theme', savedTheme);
+                themeToggle.checked = (savedTheme === 'light');
+                updateThemeLabels(savedTheme);
+            }
+           
+            // Manejar el cambio de tema
+            themeToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    document.documentElement.setAttribute('data-theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                    updateThemeLabels('light');
+                } else {
+                    document.documentElement.setAttribute('data-theme', 'dark');
+                    localStorage.setItem('theme', 'dark');
+                    updateThemeLabels('dark');
+                }
+            });
+
+            function updateThemeLabels(theme) {
+                themeLabels.forEach(label => {
+                    if (theme === 'light') {
+                        if (label.textContent === 'Modo oscuro') {
+                            label.style.opacity = '0.6';
+                        } else {
+                            label.style.opacity = '1';
+                        }
+                    } else {
+                        if (label.textContent === 'Modo claro') {
+                            label.style.opacity = '0.6';
+                        } else {
+                            label.style.opacity = '1';
+                        }
+                    }
+                });
+            }
+           
+            // Inicializar las etiquetas del tema
+            const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+            updateThemeLabels(currentTheme);
+            
+            // MEJORA: Navegación por teclado en el calendario
+            document.addEventListener('keydown', function(e) {
+                // Navegación en el calendario con teclas de flecha
+                if (e.target.classList.contains('calendar-day') && !e.target.classList.contains('empty')) {
+                    const days = Array.from(document.querySelectorAll('.calendar-day:not(.empty)'));
+                    const currentIndex = days.indexOf(e.target);
+                    let nextIndex;
+                    
+                    switch(e.key) {
+                        case 'ArrowRight':
+                            nextIndex = (currentIndex + 1) % days.length;
+                            days[nextIndex].focus();
+                            e.preventDefault();
+                            break;
+                        case 'ArrowLeft':
+                            nextIndex = (currentIndex - 1 + days.length) % days.length;
+                            days[nextIndex].focus();
+                            e.preventDefault();
+                            break;
+                        case 'ArrowDown':
+                            nextIndex = (currentIndex + 7) % days.length;
+                            if (nextIndex < days.length) {
+                                days[nextIndex].focus();
+                                e.preventDefault();
+                            }
+                            break;
+                        case 'ArrowUp':
+                            nextIndex = (currentIndex - 7);
+                            if (nextIndex >= 0) {
+                                days[nextIndex].focus();
+                                e.preventDefault();
+                            }
+                            break;
+                        case 'Home':
+                            days[0].focus();
+                            e.preventDefault();
+                            break;
+                        case 'End':
+                            days[days.length - 1].focus();
+                            e.preventDefault();
+                            break;
+                    }
+                }
+            });
+           
+            // Función para renderizar el calendario
+            function renderCalendar(month, year) {
+                // Limpiar el calendario
+                calendarDays.innerHTML = '';
+               
+                // Actualizar el título
+                const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                                   "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+                calendarTitle.textContent = `${monthNames[month]} ${year}`;
+               
+                // Obtener el primer día del mes y la cantidad de días
+                const firstDay = new Date(year, month, 1).getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+               
+                // Ajustar el primer día (Lun=1, Dom=0 -> Lun=0, Dom=6)
+                let startDay = firstDay === 0 ? 6 : firstDay - 1;
+               
+                // Crear días vacíos al inicio si es necesario
+                for (let i = 0; i < startDay; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.classList.add('calendar-day', 'empty');
+                    emptyDay.setAttribute('aria-hidden', 'true');
+                    calendarDays.appendChild(emptyDay);
+                }
+               
+                // Crear los días del mes
+                const today = new Date();
+                for (let i = 1; i <= daysInMonth; i++) {
+                    const day = document.createElement('div');
+                    day.classList.add('calendar-day');
+                    day.setAttribute('role', 'gridcell');
+                    day.setAttribute('tabindex', '0');
+                    day.setAttribute('aria-label', `Día ${i} de ${monthNames[month]} ${year}`);
+                   
+                    // Marcar el día actual
+                    if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                        day.classList.add('today');
+                        day.setAttribute('aria-current', 'date');
+                    }
+                   
+                    // Número del día
+                    const dayNumber = document.createElement('div');
+                    dayNumber.classList.add('day-number');
+                    dayNumber.textContent = i;
+                    day.appendChild(dayNumber);
+                   
+                    // Obtener el día de la semana (0=Domingo, 1=Lunes, ..., 6=Sábado)
+                    const dayOfWeek = new Date(year, month, i).getDay();
+                   
+                    // Añadir actividades para este día
+                    const activityList = document.createElement('ul');
+                    activityList.classList.add('activity-list');
+                   
+                    // Filtrar actividades para este día
+                    const dayActivities = getActivitiesForDay(i, month, year, dayOfWeek);
+                   
+                    // Añadir actividades al día
+                    dayActivities.forEach(activity => {
+                        const activityItem = document.createElement('li');
+                        activityItem.classList.add('activity-item', `activity-${activity.turno}`);
+                        activityItem.textContent = activity.title;
+                        activityItem.setAttribute('data-activity-id', activity.id);
+                        activityItem.setAttribute('tabindex', '0');
+                        activityItem.setAttribute('role', 'button');
+                        activityItem.setAttribute('aria-label', `${activity.title}. Haga clic para ver detalles`);
+                       
+                        // Marcar como importante si es el día actual o próximo
+                        if (i === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                            activityItem.classList.add('important');
+                        }
+                       
+                        // Event listener para mostrar detalles
+                        activityItem.addEventListener('click', () => {
+                            showActivityDetails(activity.id);
+                        });
+                       
+                        // Event listener para tecla Enter o Space
+                        activityItem.addEventListener('keydown', (e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                                e.preventDefault();
+                                showActivityDetails(activity.id);
+                            }
+                        });
+                       
+                        activityList.appendChild(activityItem);
+                    });
+                   
+                    day.appendChild(activityList);
+                    calendarDays.appendChild(day);
+                }
+            }
+           
+            // Función para obtener actividades para un día específico
+            function getActivitiesForDay(day, month, year, dayOfWeek) {
+                const date = new Date(year, month, day);
+                const weekOfMonth = Math.ceil(day / 7);
+               
+                return activities.filter(activity => {
+                    // Actividades diarias
+                    if (activity.type === "diario") return true;
+                   
+                    // Actividades semanales por día de la semana
+                    if (activity.type === "semanal" && activity.dayOfWeek === dayOfWeek) {
+                        // Para actividades quincenales (cada 2 semanas)
+                        if (activity.biweekly) {
+                            return weekOfMonth % 2 === 1; // Semanas impares
+                        }
+                        return true;
+                    }
+                   
+                    // Actividades mensuales
+                    if (activity.type === "mensual") {
+                        // Revisión de hidrantes (máximo 25 al mes)
+                        if (activity.id === 3) return day <= 25;
+                       
+                        // Limpieza de generadores (segunda semana)
+                        if (activity.id === 6) return weekOfMonth === 2;
+                       
+                        // Actividades con lógica personalizada
+                        if (activity.customLogic) {
+                            return activity.customLogic(day, month, year);
+                        }
+                       
+                        // Otras actividades mensuales
+                        return true;
+                    }
+                   
+                    // Actividades quincenales
+                    if (activity.type === "quincenal" && activity.dayOfWeek === dayOfWeek) {
+                        return weekOfMonth % 2 === 1; // Semanas impares
+                    }
+                   
+                    return false;
+                });
+            }
+           
+            // Función para filtrar actividades
+            function filterActivities(filter) {
+                const activityItems = document.querySelectorAll('.activity-item');
+               
+                activityItems.forEach(item => {
+                    if (filter === 'all') {
+                        item.style.display = 'block';
+                    } else {
+                        const activityId = item.getAttribute('data-activity-id');
+                        const activity = activities.find(a => a.id == activityId);
+                       
+                        if (activity && activity.turno === filter) {
+                            item.style.display = 'block';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
